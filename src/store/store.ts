@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { UserClientApi } from "./user-client";
 import { UploadClientApi } from "./upload-client";
 import { SkuClientApi } from "./sku-client";
-import type { BundleChange, BundleUploadReport, MergeSuggestion, SkuBundleRow, SkuChange, SkuChangeResult, SkuComposition, SkuHistoryRow, SkuListPayload, SkuPlatformRow, SkuRow, SplitTarget } from "../types/sku";
+import type { BundleChange, BundleUploadReport, MergeSuggestion, SkuBundleRow, SkuChange, SkuChangeResult, SkuComposition, SkuHistoryRow, SkuListPayload, SkuMasterRow, SkuPlatformRow, SkuRow, SplitTarget } from "../types/sku";
 import type { TrafficUploadResult, UploadJob } from "../types/upload";
 import type { ResolveResult, ResumeResult, SkuDecision, SkuReview } from "../types/sku-review";
 
@@ -63,7 +63,7 @@ export interface UserStore {
     resolveSkuReview: (token: string, uploadId: string, decisions: SkuDecision[]) => Promise<ResolveResult>;
     resumeUpload: (token: string, uploadId: string) => Promise<{ resume: ResumeResult; uploadStatus: string }>;
 
-    skus: SkuRow[];
+    skus: SkuMasterRow[];
     totalSkus: number;
 
     bundles: SkuBundleRow[];

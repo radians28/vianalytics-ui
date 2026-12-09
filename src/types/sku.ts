@@ -7,6 +7,19 @@ export interface SkuRow {
     productName: string;
 }
 
+// POST /api/sku-master rows: the SKU plus its Royal Canin life-stage attributes (LEFT JOIN v_life_stage);
+// all of them null when the SKU is not mapped
+export interface SkuMasterRow extends SkuRow {
+    lifeStageSku: string | null;      // life-stage SKU code and name, e.g. "25220040 - FHN KITTEN 400G"
+    animalSpecies: string | null;
+    lifeStage: string | null;
+    supplySegment: string | null;
+    portfolioCategory: string | null;
+    range: string | null;
+    netWeight: number | null;         // kg
+    netWeightBand: string | null;     // e.g. "0.1 - 0.4 Kg"
+}
+
 export interface SkuHistoryRow {
     platformSkuId: number;
     channel: string;
@@ -35,7 +48,7 @@ export interface SkuPlatformRow {
 export interface SkuListPayload {
     page: number;
     size: number;
-    filter?: Record<string, string>;
+    filter?: Record<string, string | { unmapped: true }>;
     sort?: Record<string, 'asc' | 'desc'>;
 }
 

@@ -4,19 +4,32 @@ import type { MenuProps, TableColumnType, TableProps } from 'antd'
 import type { FilterValue, SorterResult } from 'antd/es/table/interface'
 import { EyeOutlined, HistoryOutlined, MergeCellsOutlined, MoreOutlined, SearchOutlined } from '@ant-design/icons'
 import { ColumnSearchDropdown } from '../ColumnSearchDropdown'
+import { toFilterValue } from '../../utils/table-filters'
 import { SkuDetailModal } from '../SkuDetailModal'
 import { MergeSkuModal } from '../MergeSkuModal'
 import { SkuChangesDrawer } from '../SkuChangesDrawer'
 import useStore from '../../store/store'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { extractErrorMessage } from '../../utils/api'
-import type { SkuChange, SkuListPayload, SkuRow } from '../../types/sku'
+import type { SkuChange, SkuListPayload, SkuMasterRow, SkuRow } from '../../types/sku'
 import { BRAND_PRIMARY } from '../../theme'
 
 // Row actions; add more entries here and handle them in handleAction. Merge is admin only.
 const actionItems = (isAdmin: boolean): MenuProps['items'] => [
   { key: 'detail', label: 'Show detail', icon: <EyeOutlined /> },
   ...(isAdmin ? [{ key: 'merge', label: 'Merge', icon: <MergeCellsOutlined /> }] : []),
+]
+
+// Life-stage columns (LEFT JOIN v_life_stage): each filter takes text or "Unmapped" (no value)
+const LIFE_STAGE_COLUMNS: { key: keyof SkuMasterRow; title: string; width: number }[] = [
+  { key: 'lifeStageSku', title: 'Life Stage SKU', width: 280 },
+  { key: 'animalSpecies', title: 'Species', width: 110 },
+  { key: 'lifeStage', title: 'Life Stage', width: 135 },
+  { key: 'supplySegment', title: 'Segment', width: 120 },
+  { key: 'portfolioCategory', title: 'Category', width: 110 },
+  { key: 'range', title: 'Range', width: 100 },
+  { key: 'netWeight', title: 'Weight (kg)', width: 160 },
+  { key: 'netWeightBand', title: 'Weight Band', width: 160 },
 ]
 
 export const SkuMasterView: React.FC = () => {
@@ -42,7 +55,7 @@ export const SkuMasterView: React.FC = () => {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [filters, setFilters] = useState<Record<string, FilterValue | null>>({})
-  const [sorter, setSorter] = useState<SorterResult<SkuRow> | null>(null)
+  const [sorter, setSorter] = useState<SorterResult<SkuMasterRow> | null>(null)
   const [detailSku, setDetailSku] = useState<SkuRow | null>(null)
 
   const payload: SkuListPayload = {
@@ -51,7 +64,7 @@ export const SkuMasterView: React.FC = () => {
     filter: Object.fromEntries(
       Object.entries(filters)
         .filter(([, value]) => value && value[0] !== undefined && value[0] !== '')
-        .map(([key, value]) => [key, String(value![0])])
+        .map(([key, value]) => [key, toFilterValue(value![0])])
     ),
     sort: sorter?.order && sorter.columnKey
       ? { [String(sorter.columnKey)]: sorter.order === 'ascend' ? 'asc' : 'desc' }
@@ -74,14 +87,14 @@ export const SkuMasterView: React.FC = () => {
     if (key === 'merge') setMergeSku(record)
   }
 
-  const getColumnSearchProps = (label: string): TableColumnType<SkuRow> => ({
-    filterDropdown: (props) => <ColumnSearchDropdown {...props} label={label} />,
+  const getColumnSearchProps = (label: string, allowUnmapped = false): TableColumnType<SkuMasterRow> => ({
+    filterDropdown: (props) => <ColumnSearchDropdown {...props} label={label} allowUnmapped={allowUnmapped} />,
     filterIcon: (filtered: boolean) => (
       <SearchOutlined style={{ color: filtered ? BRAND_PRIMARY : undefined }} />
     ),
   })
 
-  const columns: TableProps<SkuRow>['columns'] = [
+  const columns: TableProps<SkuMasterRow>['columns'] = [
     {
       title: 'SKU ID',
       dataIndex: 'skuId',
@@ -118,6 +131,21 @@ export const SkuMasterView: React.FC = () => {
         <span className="font-semibold text-slate-900">{name}</span>
       ),
     },
+    ...LIFE_STAGE_COLUMNS.map(({ key, title, width }): TableColumnType<SkuMasterRow> => ({
+      title,
+      dataIndex: key,
+      key,
+      width,
+      align: key === 'netWeight' ? 'right' : undefined,
+      sorter: true,
+      sortOrder: sorter?.columnKey === key ? sorter.order : null,
+      filteredValue: filters[key] ?? null,
+      ...getColumnSearchProps(title.toLowerCase(), true),
+      render: (value: string | number | null) =>
+        value === null || value === undefined
+          ? <span className="text-slate-400">—</span>
+          : key === 'netWeight' ? value.toLocaleString() : value,
+    })),
     {
       title: 'Action',
       key: 'actions',
@@ -149,7 +177,7 @@ export const SkuMasterView: React.FC = () => {
           <Button icon={<HistoryOutlined />} onClick={loadChanges}>Merge &amp; split log</Button>
         </div>
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <Table<SkuRow>
+          <Table<SkuMasterRow>
             rowKey="id"
             columns={columns}
             dataSource={skus}
