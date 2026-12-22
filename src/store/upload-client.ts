@@ -8,7 +8,7 @@ export class UploadClientApi extends ApiClient {
     }
 
     // multipart: the file plus a JSON "data" field with the upload metadata
-    async uploadFile(token: string, file: File, metadata: { channel: string }) {
+    async uploadFile(token: string, file: File, metadata: { channel: string; marketplace?: string }) {
         const form = new FormData();
         form.append('file', file);
         form.append('data', JSON.stringify(metadata));

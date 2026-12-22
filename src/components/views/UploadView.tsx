@@ -100,7 +100,7 @@ export const UploadView: React.FC = () => {
       { name: 'Shopee', code: 'SP', color: 'orange' },
       { name: 'Tokopedia', code: 'TK', color: 'emerald' },
       { name: 'Lazada', code: 'LZ', color: 'blue' },
-      { name: 'TikTok Shop', code: 'TT', color: 'slate' },
+      { name: 'TikTok Shop', code: 'TS', color: 'slate' },
       { name: 'Blibli', code: 'BL', color: 'sky' },
       // { name: 'Custom / Other', code: '+', color: 'indigo' },
     ]
@@ -114,7 +114,7 @@ export const UploadView: React.FC = () => {
     for (const [index, file] of files.entries()) {
       report(index, 'uploading')
       try {
-        await uploadFile(authToken.access_token, file, { channel })
+        await uploadFile(authToken.access_token, file, { channel, marketplace: selectedMarketplace })
         queued += 1
         report(index, 'done', 'Queued')
       } catch (err) {

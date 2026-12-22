@@ -20,7 +20,7 @@ const MARKETPLACES: { name: TrafficMarketplace; code: string; color: string; cha
   { name: 'Shopee', code: 'SP', color: 'orange', channel: 'shopee', source: 'Business Insights › Traffic Overview' },
   { name: 'Tokopedia', code: 'TK', color: 'emerald', channel: 'tokopedia', source: 'Seller Center › Data Compass' },
   { name: 'Lazada', code: 'LZ', color: 'blue', channel: 'lazada', source: 'Business Advisor › Kunci Metrik' },
-  { name: 'TikTok Shop', code: 'TT', color: 'slate', channel: 'tiktok', source: 'Seller Center › Data Compass' },
+  { name: 'TikTok Shop', code: 'TS', color: 'slate', channel: 'tiktok', source: 'Seller Center › Data Compass' },
   { name: 'Blibli', code: 'BL', color: 'sky', channel: 'blibli', source: 'Seller Analytics › Traffic' },
 ]
 
