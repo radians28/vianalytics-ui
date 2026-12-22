@@ -37,7 +37,7 @@ export interface UserStore {
     deleteUser: (token: string, userId: string) => Promise<void>;
 
     getProgressUpload: (token: string, payload: any) => Promise<void>;
-    uploadFile: (token: string, file: File, metadata: { channel: string }) => Promise<Record<string, unknown>>;
+    uploadFile: (token: string, file: File, metadata: { channel: string; marketplace?: string }) => Promise<Record<string, unknown>>;
     uploadTraffic: (token: string, file: File, metadata: { channel: string }) => Promise<TrafficUploadResult>;
     getTrafficUploads: (token: string, payload: Record<string, unknown>) => Promise<{ records: UploadJob[]; total: number }>;
 
