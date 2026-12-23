@@ -15,7 +15,7 @@ const uploadClient = new UploadClientApi(apiBaseUrl);
 const skuClient = new SkuClientApi(apiBaseUrl);
 
 export interface UserStore {
-    login: (userEmail: string, userPass: string) => Promise<any | null>;
+    login: (userEmail: string, userPass: string) => Promise<any>;
     getTeamMembers: (token: string, payload: any) => Promise<void>;
     registerMember: (
         token: string,
@@ -89,17 +89,13 @@ const useStore = create<UserStore>((set, get) => ({
     bundles: [],
     totalBundles: 0,
 
+    // does not swallow errors: the sign-in page shows the API's message
     async login(userEmail: string, userPass: string) {
-        try {
-            const { data } = await userClient.login({
-                user_email: userEmail,
-                password: userPass,
-            });
-            return data
-        } catch (err) {
-            console.error(err)
-            return null;
-        }
+        const { data } = await userClient.login({
+            user_email: userEmail,
+            password: userPass,
+        });
+        return data
     },
 
     async getTeamMembers(token: string, payload: any) {

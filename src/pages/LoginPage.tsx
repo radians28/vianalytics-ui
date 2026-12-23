@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
+import { message } from 'antd';
 import useStore from '../store/store';
 import { Brand } from '../components/Brand';
+import { extractErrorMessage } from '../utils/api';
 
 interface AuthToken {
   access_token: string;
@@ -30,11 +32,15 @@ function LoginPage({ onLogin }: LoginPageProps) {
     setError('');
     setIsSubmitting(true);
 
-    const result = await login(email, password);
-    onLogin(result);
-    
-    setIsSubmitting(false);
-    
+    try {
+      onLogin(await login(email, password));
+    } catch (err) {
+      const reason = extractErrorMessage(err, 'Sign-in failed. Please try again.');
+      setError(reason);
+      message.error(reason);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

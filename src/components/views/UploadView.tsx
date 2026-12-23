@@ -316,9 +316,12 @@ export const UploadView: React.FC = () => {
         }
         if (record.status === 'Failed') {
           return (
-            <span className="subtle-status" title={record.statusDetail}>
-              Processing failed
-            </span>
+            <div className="resolution-cell">
+              <span className="subtle-status">Processing failed</span>
+              {record.statusDetail && (
+                <span className="failure-reason">{record.statusDetail}</span>
+              )}
+            </div>
           )
         }
         return <span className="subtle-status">Waiting in queue</span>
