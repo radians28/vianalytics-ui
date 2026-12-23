@@ -970,6 +970,14 @@
   white-space: nowrap;
 }
 
+.failure-reason {
+  max-width: 260px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+  white-space: normal;
+}
+
 /* Staged files of a dropzone: one row per file with its upload state */
 .staged-files {
   margin-top: 20px;
